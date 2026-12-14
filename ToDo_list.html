@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>To-do List</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    background: #eef2ff;
+    color: #1f2937;
+    max-width: 420px;
+    margin: 40px auto;
+    padding: 24px;
+  }
+  h1 { text-align: center; color: #4338ca; }
+  input {
+    width: calc(100% - 90px);
+    padding: 12px;
+    border: 1px solid #c7d2fe;
+    border-radius: 8px;
+    font-size: 16px;
+  }
+  button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #4f46e5;
+    color: white;
+    cursor:pointer;
+  }
+  button:hover { background: #4133d6; }
+  ul { list-style: none; padding: 0; }
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    padding: 10px 14px;
+    margin-top: 10px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  }
+  span { cursor: pointer; overflow-wrap: anywhere; }
+  li button { background: #ef4444; padding: 8px 12px; }
+  li button:hover { background: #dc2626; }
+</style>
+</head>
+<body>
+  <h1>My To-do List</h1>
+  <input id="task" placeholder="add new task">
+  <button id="add">Add</button>
+  <ul id="list"></ul>
+
+  <script>
+  const input = document.getElementById("task");
+  const list = document.getElementById("list");
+  let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+  function save() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+  }
+
+  function show() {
+    list.innerHTML = "";
+    tasks.forEach((task, index) => {
+      const li = document.createElement("li");
+
+      const span = document.createElement("span");
+      span.textContent = task.text;
+      span.style.textDecoration = task.done ? "line-through" : "none";
+      span.addEventListener("click", () => {
+        task.done = !task.done;
+        save();
+        show();
+      });
+
+      const del = document.createElement("button");
+      del.textContent = "Delete";
+      del.addEventListener("click", () => {
+        tasks.splice(index, 1);
+        save();
+        show();
+      });
+
+      li.append(span, del);
+      list.appendChild(li);
+    });
+  }
+
+  function addTask() {
+    const text = input.value.trim();
+    if (text === "") return;
+    tasks.push({ text: text, done: false });
+    input.value = "";
+    save();
+    show();
+  }
+
+  document.getElementById("add").addEventListener("click", addTask);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") addTask();
+  });
+
+  show();
+</script>
+</body>
+</html>
